@@ -2,9 +2,17 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+
+def _coerce_str(value: Any) -> str:
+    if value is None:
+        return ''
+    if isinstance(value, list):
+        return ', '.join(str(item) for item in value if item is not None)
+    return str(value)
 
 
 class AnalyticalPlan(BaseModel):
@@ -21,6 +29,11 @@ class AnalyticalPlan(BaseModel):
         default='table',
         description='Expected result shape: scalar, table, time_series, or comparison.',
     )
+
+    @field_validator('intent', 'aggregation', 'date_range', 'sorting', 'expected_output_format', mode='before')
+    @classmethod
+    def _normalize_str_fields(cls, value: Any) -> str:
+        return _coerce_str(value)
     requires_multiple_queries: bool = Field(
         default=False,
         description='Whether multiple queries would normally be required.',
@@ -51,6 +64,11 @@ class SchemaContext(BaseModel):
     )
     notes: str = Field(default='', description='Important data type or status value notes.')
 
+    @field_validator('notes', mode='before')
+    @classmethod
+    def _normalize_notes(cls, value: Any) -> str:
+        return _coerce_str(value)
+
 
 class GeneratedSQLOutput(BaseModel):
     """Structured SQL output from the SQL Generation Agent."""
@@ -66,6 +84,11 @@ class SQLReviewOutput(BaseModel):
     approved: bool = Field(description='True if the SQL is accurate and ready for validation.')
     issues: list[str] = Field(default_factory=list, description='Specific issues found, if any.')
     feedback: str = Field(default='', description='Actionable correction guidance if rejected.')
+
+    @field_validator('feedback', mode='before')
+    @classmethod
+    def _normalize_feedback(cls, value: Any) -> str:
+        return _coerce_str(value)
     double_counting_risk: bool = Field(
         default=False,
         description='Whether joins could cause row multiplication/double counting.',
