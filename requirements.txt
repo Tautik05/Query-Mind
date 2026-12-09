@@ -1,0 +1,26 @@
+# Core Backend
+Django>=5.2,<5.3
+djangorestframework>=3.15
+psycopg[binary]>=3.2
+dj-database-url>=2.2
+python-dotenv>=1.0
+pydantic>=2.9
+
+# AI, LangGraph & MCP
+langgraph>=0.2
+langgraph-checkpoint-postgres>=2.0
+langchain>=0.3
+langchain-google-genai>=2.0
+langchain-mcp-adapters>=0.1
+mcp>=1.2
+
+# Data Analysis & SQL Safety
+pandas>=2.2
+numpy>=2.0
+sqlglot>=25.0
+
+# Testing & Code Quality
+pytest>=8.3
+pytest-django>=4.9
+pytest-asyncio>=0.24
+ruff>=0.8
