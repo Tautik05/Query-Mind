@@ -1,0 +1,238 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QueryMind – Multi-Agent AI Data Analyst</title>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo">QM</div>
+          <div>
+            <div class="brand-name">QueryMind</div>
+            <div class="brand-sub">Multi-Agent Analyst</div>
+          </div>
+        </div>
+        <button class="btn-icon mobile-close" id="sidebar-close" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <button class="btn btn-primary btn-full" id="new-analysis-btn">+ New Analysis</button>
+
+      <nav class="sidebar-nav" aria-label="Primary navigation">
+        <button class="nav-item active" data-view="workspace">
+          <span>Workspace</span>
+        </button>
+        <button class="nav-item" data-view="dashboard">
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="history">
+          <span>Analysis History</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span>Schema &amp; Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="section-label">Recent Conversations</div>
+        <ul class="conversation-list" id="conversation-list">
+          <li class="empty-muted">Sign in to view history</li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer" id="user-profile-box">
+        <div class="user-badge" id="user-badge">
+          <div class="avatar" id="user-avatar">?</div>
+          <div class="user-meta">
+            <div class="user-name" id="user-name">Not signed in</div>
+            <div class="user-status" id="user-status">Guest</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="auth-action-btn">Sign In</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="topbar">
+        <button class="btn-icon mobile-menu" id="sidebar-open" aria-label="Open sidebar">☰</button>
+        <div class="topbar-title" id="topbar-title">Analytical Workspace</div>
+        <div class="db-pill" id="db-status-pill">
+          <span class="dot"></span>
+          <span id="db-status-text">Checking DB...</span>
+        </div>
+      </header>
+
+      <!-- Auth Gate Banner / Modal -->
+      <section class="auth-panel hidden" id="auth-panel">
+        <div class="card auth-card">
+          <h2 id="auth-title">Sign in to QueryMind</h2>
+          <p class="muted">Authenticate to run multi-agent analyses and save conversation history.</p>
+          <form id="auth-form">
+            <div class="form-group">
+              <label for="auth-username">Username</label>
+              <input type="text" id="auth-username" required minlength="3" autocomplete="username" />
+            </div>
+            <div class="form-group hidden" id="auth-email-group">
+              <label for="auth-email">Email (optional)</label>
+              <input type="email" id="auth-email" autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label for="auth-password">Password</label>
+              <input type="password" id="auth-password" required minlength="8" autocomplete="current-password" />
+            </div>
+            <div class="error-banner hidden" id="auth-error"></div>
+            <div class="auth-actions">
+              <button type="submit" class="btn btn-primary" id="auth-submit-btn">Sign In</button>
+              <button type="button" class="btn btn-ghost" id="auth-toggle-btn">Need an account? Register</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- View 1: Workspace -->
+      <section class="view-section" id="view-workspace">
+        <div class="welcome-card card">
+          <h1>Ask your data anything in plain English</h1>
+          <p class="muted">
+            Powered by LangGraph multi-agent orchestration, Google Gemini, SQLGlot AST safety validation, and MCP servers.
+          </p>
+          <form id="query-form" class="query-form">
+            <textarea
+              id="question-input"
+              rows="2"
+              placeholder="e.g. Show monthly revenue trends over the last 12 months..."
+              required
+            ></textarea>
+            <button type="submit" class="btn btn-primary" id="submit-query-btn">
+              Run Analysis
+            </button>
+          </form>
+          <div class="examples-row" id="examples-row">
+            <button type="button" class="chip" data-question="What is our total revenue?">What is our total revenue?</button>
+            <button type="button" class="chip" data-question="Show monthly revenue trends.">Show monthly revenue trends.</button>
+            <button type="button" class="chip" data-question="Which products have the highest sales?">Which products have the highest sales?</button>
+            <button type="button" class="chip" data-question="Compare revenue across categories.">Compare revenue across categories.</button>
+            <button type="button" class="chip" data-question="Which customers contribute the most revenue?">Which customers contribute the most revenue?</button>
+          </div>
+        </div>
+
+        <!-- Live Agent Progress -->
+        <div class="card hidden" id="progress-card">
+          <div class="card-header">
+            <h3>Agent Execution Progress</h3>
+            <span class="badge badge-running" id="progress-status-badge">Running</span>
+          </div>
+          <ol class="stepper" id="agent-stepper"></ol>
+        </div>
+
+        <!-- Error State -->
+        <div class="error-banner hidden" id="workspace-error"></div>
+
+        <!-- Empty State -->
+        <div class="card empty-state" id="workspace-empty">
+          <div class="empty-icon">📊</div>
+          <h3>Ready to analyze</h3>
+          <p class="muted">Select an example question above or enter your own analytical prompt.</p>
+        </div>
+
+        <!-- Results Workspace -->
+        <div class="results-grid hidden" id="results-container">
+          <div class="card result-summary-card">
+            <div class="card-header">
+              <h3>Analysis Summary</h3>
+              <div class="meta-pills" id="execution-meta-pills"></div>
+            </div>
+            <div class="summary-body" id="result-summary"></div>
+          </div>
+
+          <div class="card chart-card hidden" id="chart-card">
+            <div class="card-header">
+              <h3 id="chart-title">Visualization</h3>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="analysis-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="card sql-card">
+            <div class="card-header">
+              <h3>Generated PostgreSQL</h3>
+              <button type="button" class="btn btn-ghost btn-sm" id="copy-sql-btn">Copy SQL</button>
+            </div>
+            <pre class="sql-code" id="generated-sql-code"></pre>
+            <p class="muted small-note" id="sql-explanation-text"></p>
+          </div>
+
+          <div class="card table-card">
+            <div class="card-header">
+              <h3>Query Results</h3>
+              <span class="muted" id="row-count-label"></span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="results-table">
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card trace-card">
+            <div class="card-header">
+              <h3>Execution Metadata &amp; MCP Trace</h3>
+            </div>
+            <div id="trace-details"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 2: Dashboard -->
+      <section class="view-section hidden" id="view-dashboard">
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Recent Analyses</h3>
+            <button type="button" class="btn btn-ghost btn-sm" id="refresh-dashboard-btn">Refresh</button>
+          </div>
+          <div id="recent-analyses-list" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- View 3: Analysis History -->
+      <section class="view-section hidden" id="view-history">
+        <div class="card">
+          <div class="card-header">
+            <h3>Analysis History</h3>
+            <button type="button" class="btn btn-ghost btn-sm" id="refresh-history-btn">Refresh</button>
+          </div>
+          <div id="history-list" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- View 4: Schema & Settings -->
+      <section class="view-section hidden" id="view-settings">
+        <div class="card">
+          <div class="card-header">
+            <h3>System &amp; Database Status</h3>
+          </div>
+          <div id="settings-db-info" class="settings-info"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Approved Analytical Schema (<code>analytics</code>)</h3>
+          </div>
+          <div id="schema-explorer" class="schema-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
