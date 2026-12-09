@@ -1,0 +1,183 @@
+{
+  "total_benchmark_questions": 60,
+  "evaluated_count": 8,
+  "model": "gemini-3.5-flash-lite",
+  "multi_agent_summary": {
+    "evaluated_questions": 8,
+    "sql_execution_success_rate_pct": 100.0,
+    "result_correctness_pct": 87.5,
+    "avg_latency_seconds": 54.33,
+    "retry_rate_pct": 0.0,
+    "mcp_tool_usage_rate_pct": 100.0
+  },
+  "single_agent_baseline_summary": {
+    "evaluated_questions": 8,
+    "sql_execution_success_rate_pct": 62.5,
+    "result_correctness_pct": 0.0,
+    "avg_latency_seconds": 6.24
+  },
+  "multi_agent_details": [
+    {
+      "id": 19,
+      "category": "joins",
+      "difficulty": "medium",
+      "exec_success": true,
+      "result_correct": false,
+      "retries": 0,
+      "mcp_tools_count": 6,
+      "latency": 44.45,
+      "error": ""
+    },
+    {
+      "id": 20,
+      "category": "joins",
+      "difficulty": "medium",
+      "exec_success": true,
+      "result_correct": true,
+      "retries": 0,
+      "mcp_tools_count": 6,
+      "latency": 49.903,
+      "error": ""
+    },
+    {
+      "id": 21,
+      "category": "joins",
+      "difficulty": "medium",
+      "exec_success": true,
+      "result_correct": true,
+      "retries": 0,
+      "mcp_tools_count": 6,
+      "latency": 59.91,
+      "error": ""
+    },
+    {
+      "id": 22,
+      "category": "joins",
+      "difficulty": "medium",
+      "exec_success": true,
+      "result_correct": true,
+      "retries": 0,
+      "mcp_tools_count": 6,
+      "latency": 41.287,
+      "error": ""
+    },
+    {
+      "id": 23,
+      "category": "joins",
+      "difficulty": "medium",
+      "exec_success": true,
+      "result_correct": true,
+      "retries": 0,
+      "mcp_tools_count": 6,
+      "latency": 60.19,
+      "error": ""
+    },
+    {
+      "id": 24,
+      "category": "joins",
+      "difficulty": "medium",
+      "exec_success": true,
+      "result_correct": true,
+      "retries": 0,
+      "mcp_tools_count": 6,
+      "latency": 51.061,
+      "error": ""
+    },
+    {
+      "id": 25,
+      "category": "date_analysis",
+      "difficulty": "medium",
+      "exec_success": true,
+      "result_correct": true,
+      "retries": 0,
+      "mcp_tools_count": 7,
+      "latency": 72.328,
+      "error": ""
+    },
+    {
+      "id": 26,
+      "category": "date_analysis",
+      "difficulty": "medium",
+      "exec_success": true,
+      "result_correct": true,
+      "retries": 0,
+      "mcp_tools_count": 4,
+      "latency": 55.544,
+      "error": ""
+    }
+  ],
+  "baseline_details": [
+    {
+      "id": 19,
+      "category": "joins",
+      "difficulty": "medium",
+      "exec_success": true,
+      "result_correct": false,
+      "latency": 13.358,
+      "error": ""
+    },
+    {
+      "id": 20,
+      "category": "joins",
+      "difficulty": "medium",
+      "exec_success": false,
+      "result_correct": false,
+      "latency": 5.269,
+      "error": "Query execution failed: column p.name does not exist"
+    },
+    {
+      "id": 21,
+      "category": "joins",
+      "difficulty": "medium",
+      "exec_success": true,
+      "result_correct": false,
+      "latency": 3.938,
+      "error": ""
+    },
+    {
+      "id": 22,
+      "category": "joins",
+      "difficulty": "medium",
+      "exec_success": false,
+      "result_correct": false,
+      "latency": 4.747,
+      "error": "Query execution failed: column c.segment does not exist"
+    },
+    {
+      "id": 23,
+      "category": "joins",
+      "difficulty": "medium",
+      "exec_success": false,
+      "result_correct": false,
+      "latency": 5.718,
+      "error": "Query execution failed: column c.first_name does not exist"
+    },
+    {
+      "id": 24,
+      "category": "joins",
+      "difficulty": "medium",
+      "exec_success": true,
+      "result_correct": false,
+      "latency": 4.634,
+      "error": ""
+    },
+    {
+      "id": 25,
+      "category": "date_analysis",
+      "difficulty": "medium",
+      "exec_success": true,
+      "result_correct": false,
+      "latency": 4.598,
+      "error": ""
+    },
+    {
+      "id": 26,
+      "category": "date_analysis",
+      "difficulty": "medium",
+      "exec_success": true,
+      "result_correct": false,
+      "latency": 7.662,
+      "error": ""
+    }
+  ]
+}

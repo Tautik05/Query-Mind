@@ -1,0 +1,422 @@
+[
+  {
+    "id": 1,
+    "category": "simple_aggregation",
+    "difficulty": "easy",
+    "question": "What is our total revenue across all non-cancelled and non-refunded orders?",
+    "ground_truth_sql": "SELECT ROUND(SUM(total_amount), 2) AS total_revenue FROM analytics.orders WHERE order_status NOT IN ('cancelled', 'refunded')"
+  },
+  {
+    "id": 2,
+    "category": "simple_aggregation",
+    "difficulty": "easy",
+    "question": "How many total orders have been placed?",
+    "ground_truth_sql": "SELECT COUNT(*) AS total_orders FROM analytics.orders"
+  },
+  {
+    "id": 3,
+    "category": "simple_aggregation",
+    "difficulty": "easy",
+    "question": "How many customers are in the database?",
+    "ground_truth_sql": "SELECT COUNT(*) AS total_customers FROM analytics.customers"
+  },
+  {
+    "id": 4,
+    "category": "simple_aggregation",
+    "difficulty": "easy",
+    "question": "What is the average order value for completed orders?",
+    "ground_truth_sql": "SELECT ROUND(AVG(total_amount), 2) AS avg_order_value FROM analytics.orders WHERE order_status = 'completed'"
+  },
+  {
+    "id": 5,
+    "category": "simple_aggregation",
+    "difficulty": "easy",
+    "question": "How many products are in our catalog?",
+    "ground_truth_sql": "SELECT COUNT(*) AS product_count FROM analytics.products"
+  },
+  {
+    "id": 6,
+    "category": "simple_aggregation",
+    "difficulty": "easy",
+    "question": "What is the total quantity of items sold across valid orders?",
+    "ground_truth_sql": "SELECT SUM(oi.quantity) AS total_units FROM analytics.order_items oi JOIN analytics.orders o ON oi.order_id = o.order_id WHERE o.order_status NOT IN ('cancelled', 'refunded')"
+  },
+  {
+    "id": 7,
+    "category": "filtering",
+    "difficulty": "easy",
+    "question": "What was our total revenue in 2025?",
+    "ground_truth_sql": "SELECT ROUND(SUM(total_amount), 2) AS revenue_2025 FROM analytics.orders WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' AND order_status NOT IN ('cancelled', 'refunded')"
+  },
+  {
+    "id": 8,
+    "category": "filtering",
+    "difficulty": "easy",
+    "question": "How many orders were cancelled?",
+    "ground_truth_sql": "SELECT COUNT(*) AS cancelled_orders FROM analytics.orders WHERE order_status = 'cancelled'"
+  },
+  {
+    "id": 9,
+    "category": "filtering",
+    "difficulty": "easy",
+    "question": "How many customers are in the Enterprise segment?",
+    "ground_truth_sql": "SELECT COUNT(*) AS enterprise_customers FROM analytics.customers WHERE customer_segment = 'Enterprise'"
+  },
+  {
+    "id": 10,
+    "category": "filtering",
+    "difficulty": "easy",
+    "question": "Which products cost more than $250?",
+    "ground_truth_sql": "SELECT product_name, price FROM analytics.products WHERE price > 250 ORDER BY price DESC"
+  },
+  {
+    "id": 11,
+    "category": "filtering",
+    "difficulty": "easy",
+    "question": "How many customers are located in the United States?",
+    "ground_truth_sql": "SELECT COUNT(*) AS us_customers FROM analytics.customers WHERE country = 'United States'"
+  },
+  {
+    "id": 12,
+    "category": "filtering",
+    "difficulty": "easy",
+    "question": "What was the total revenue in Q4 2025?",
+    "ground_truth_sql": "SELECT ROUND(SUM(total_amount), 2) AS q4_2025_revenue FROM analytics.orders WHERE order_date >= '2025-10-01' AND order_date <= '2025-12-31' AND order_status NOT IN ('cancelled', 'refunded')"
+  },
+  {
+    "id": 13,
+    "category": "grouping",
+    "difficulty": "medium",
+    "question": "Compare order count and total revenue by order status.",
+    "ground_truth_sql": "SELECT order_status, COUNT(*) AS order_count, ROUND(SUM(total_amount), 2) AS total_revenue FROM analytics.orders GROUP BY order_status ORDER BY total_revenue DESC"
+  },
+  {
+    "id": 14,
+    "category": "grouping",
+    "difficulty": "medium",
+    "question": "How many customers are in each customer segment?",
+    "ground_truth_sql": "SELECT customer_segment, COUNT(*) AS customer_count FROM analytics.customers GROUP BY customer_segment ORDER BY customer_count DESC"
+  },
+  {
+    "id": 15,
+    "category": "grouping",
+    "difficulty": "medium",
+    "question": "Show the number of customers per country.",
+    "ground_truth_sql": "SELECT country, COUNT(*) AS customer_count FROM analytics.customers GROUP BY country ORDER BY customer_count DESC"
+  },
+  {
+    "id": 16,
+    "category": "grouping",
+    "difficulty": "medium",
+    "question": "How many products belong to each category?",
+    "ground_truth_sql": "SELECT c.category_name, COUNT(p.product_id) AS product_count FROM analytics.categories c LEFT JOIN analytics.products p ON c.category_id = p.category_id GROUP BY c.category_name ORDER BY product_count DESC"
+  },
+  {
+    "id": 17,
+    "category": "grouping",
+    "difficulty": "medium",
+    "question": "What is the average product price per category?",
+    "ground_truth_sql": "SELECT c.category_name, ROUND(AVG(p.price), 2) AS avg_price FROM analytics.categories c JOIN analytics.products p ON c.category_id = p.category_id GROUP BY c.category_name ORDER BY avg_price DESC"
+  },
+  {
+    "id": 18,
+    "category": "grouping",
+    "difficulty": "medium",
+    "question": "Show total revenue by customer city (top 10 cities).",
+    "ground_truth_sql": "SELECT c.city, ROUND(SUM(o.total_amount), 2) AS total_revenue FROM analytics.orders o JOIN analytics.customers c ON o.customer_id = c.customer_id WHERE o.order_status NOT IN ('cancelled', 'refunded') GROUP BY c.city ORDER BY total_revenue DESC LIMIT 10"
+  },
+  {
+    "id": 19,
+    "category": "joins",
+    "difficulty": "medium",
+    "question": "Compare revenue across product categories.",
+    "ground_truth_sql": "SELECT c.category_name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS total_revenue FROM analytics.order_items oi JOIN analytics.orders o ON oi.order_id = o.order_id JOIN analytics.products p ON oi.product_id = p.product_id JOIN analytics.categories c ON p.category_id = c.category_id WHERE o.order_status NOT IN ('cancelled', 'refunded') GROUP BY c.category_name ORDER BY total_revenue DESC"
+  },
+  {
+    "id": 20,
+    "category": "joins",
+    "difficulty": "medium",
+    "question": "What are the top 5 best-selling products by revenue?",
+    "ground_truth_sql": "SELECT p.product_name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM analytics.order_items oi JOIN analytics.orders o ON oi.order_id = o.order_id JOIN analytics.products p ON oi.product_id = p.product_id WHERE o.order_status NOT IN ('cancelled', 'refunded') GROUP BY p.product_name ORDER BY revenue DESC LIMIT 5"
+  },
+  {
+    "id": 21,
+    "category": "joins",
+    "difficulty": "medium",
+    "question": "What are the top 5 best-selling products by units sold?",
+    "ground_truth_sql": "SELECT p.product_name, SUM(oi.quantity) AS units_sold FROM analytics.order_items oi JOIN analytics.orders o ON oi.order_id = o.order_id JOIN analytics.products p ON oi.product_id = p.product_id WHERE o.order_status NOT IN ('cancelled', 'refunded') GROUP BY p.product_name ORDER BY units_sold DESC LIMIT 5"
+  },
+  {
+    "id": 22,
+    "category": "joins",
+    "difficulty": "medium",
+    "question": "Which customer segments contribute the most to sales?",
+    "ground_truth_sql": "SELECT c.customer_segment, ROUND(SUM(o.total_amount), 2) AS total_revenue FROM analytics.orders o JOIN analytics.customers c ON o.customer_id = c.customer_id WHERE o.order_status NOT IN ('cancelled', 'refunded') GROUP BY c.customer_segment ORDER BY total_revenue DESC"
+  },
+  {
+    "id": 23,
+    "category": "joins",
+    "difficulty": "medium",
+    "question": "Which 10 customers contribute the most revenue?",
+    "ground_truth_sql": "SELECT c.customer_name, ROUND(SUM(o.total_amount), 2) AS total_revenue FROM analytics.orders o JOIN analytics.customers c ON o.customer_id = c.customer_id WHERE o.order_status NOT IN ('cancelled', 'refunded') GROUP BY c.customer_id, c.customer_name ORDER BY total_revenue DESC LIMIT 10"
+  },
+  {
+    "id": 24,
+    "category": "joins",
+    "difficulty": "medium",
+    "question": "Compare total revenue by customer country.",
+    "ground_truth_sql": "SELECT c.country, ROUND(SUM(o.total_amount), 2) AS total_revenue FROM analytics.orders o JOIN analytics.customers c ON o.customer_id = c.customer_id WHERE o.order_status NOT IN ('cancelled', 'refunded') GROUP BY c.country ORDER BY total_revenue DESC"
+  },
+  {
+    "id": 25,
+    "category": "date_analysis",
+    "difficulty": "medium",
+    "question": "Show monthly revenue trends for 2025.",
+    "ground_truth_sql": "SELECT TO_CHAR(order_date, 'YYYY-MM') AS month, ROUND(SUM(total_amount), 2) AS monthly_revenue FROM analytics.orders WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' AND order_status NOT IN ('cancelled', 'refunded') GROUP BY TO_CHAR(order_date, 'YYYY-MM') ORDER BY month"
+  },
+  {
+    "id": 26,
+    "category": "date_analysis",
+    "difficulty": "medium",
+    "question": "Show annual revenue for each year in the dataset.",
+    "ground_truth_sql": "SELECT EXTRACT(YEAR FROM order_date)::INT AS year, ROUND(SUM(total_amount), 2) AS annual_revenue FROM analytics.orders WHERE order_status NOT IN ('cancelled', 'refunded') GROUP BY year ORDER BY year"
+  },
+  {
+    "id": 27,
+    "category": "date_analysis",
+    "difficulty": "medium",
+    "question": "Show quarterly revenue for 2025.",
+    "ground_truth_sql": "SELECT CONCAT('2025-Q', EXTRACT(QUARTER FROM order_date)::INT) AS quarter, ROUND(SUM(total_amount), 2) AS quarterly_revenue FROM analytics.orders WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' AND order_status NOT IN ('cancelled', 'refunded') GROUP BY quarter ORDER BY quarter"
+  },
+  {
+    "id": 28,
+    "category": "date_analysis",
+    "difficulty": "medium",
+    "question": "Show monthly order count across all months in 2026.",
+    "ground_truth_sql": "SELECT TO_CHAR(order_date, 'YYYY-MM') AS month, COUNT(*) AS order_count FROM analytics.orders WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01' GROUP BY TO_CHAR(order_date, 'YYYY-MM') ORDER BY month"
+  },
+  {
+    "id": 29,
+    "category": "date_analysis",
+    "difficulty": "medium",
+    "question": "Which month in 2025 had the lowest revenue?",
+    "ground_truth_sql": "SELECT TO_CHAR(order_date, 'YYYY-MM') AS month, ROUND(SUM(total_amount), 2) AS monthly_revenue FROM analytics.orders WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' AND order_status NOT IN ('cancelled', 'refunded') GROUP BY TO_CHAR(order_date, 'YYYY-MM') ORDER BY monthly_revenue ASC LIMIT 1"
+  },
+  {
+    "id": 30,
+    "category": "date_analysis",
+    "difficulty": "medium",
+    "question": "Which month in 2025 had the highest revenue?",
+    "ground_truth_sql": "SELECT TO_CHAR(order_date, 'YYYY-MM') AS month, ROUND(SUM(total_amount), 2) AS monthly_revenue FROM analytics.orders WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' AND order_status NOT IN ('cancelled', 'refunded') GROUP BY TO_CHAR(order_date, 'YYYY-MM') ORDER BY monthly_revenue DESC LIMIT 1"
+  },
+  {
+    "id": 31,
+    "category": "multi_table",
+    "difficulty": "hard",
+    "question": "What is the gross profit by product category?",
+    "ground_truth_sql": "SELECT c.category_name, ROUND(SUM(oi.quantity * (oi.unit_price * (1 - oi.discount) - p.cost)), 2) AS gross_profit FROM analytics.order_items oi JOIN analytics.orders o ON oi.order_id = o.order_id JOIN analytics.products p ON oi.product_id = p.product_id JOIN analytics.categories c ON p.category_id = c.category_id WHERE o.order_status NOT IN ('cancelled', 'refunded') GROUP BY c.category_name ORDER BY gross_profit DESC"
+  },
+  {
+    "id": 32,
+    "category": "multi_table",
+    "difficulty": "hard",
+    "question": "Which 5 products generate the highest total gross profit?",
+    "ground_truth_sql": "SELECT p.product_name, ROUND(SUM(oi.quantity * (oi.unit_price * (1 - oi.discount) - p.cost)), 2) AS gross_profit FROM analytics.order_items oi JOIN analytics.orders o ON oi.order_id = o.order_id JOIN analytics.products p ON oi.product_id = p.product_id WHERE o.order_status NOT IN ('cancelled', 'refunded') GROUP BY p.product_name ORDER BY gross_profit DESC LIMIT 5"
+  },
+  {
+    "id": 33,
+    "category": "multi_table",
+    "difficulty": "hard",
+    "question": "Compare Electronics vs Apparel revenue by customer segment.",
+    "ground_truth_sql": "SELECT cu.customer_segment, c.category_name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM analytics.order_items oi JOIN analytics.orders o ON oi.order_id = o.order_id JOIN analytics.customers cu ON o.customer_id = cu.customer_id JOIN analytics.products p ON oi.product_id = p.product_id JOIN analytics.categories c ON p.category_id = c.category_id WHERE o.order_status NOT IN ('cancelled', 'refunded') AND c.category_name IN ('Electronics', 'Apparel') GROUP BY cu.customer_segment, c.category_name ORDER BY cu.customer_segment, revenue DESC"
+  },
+  {
+    "id": 34,
+    "category": "multi_table",
+    "difficulty": "hard",
+    "question": "What is the average order value for each customer segment?",
+    "ground_truth_sql": "SELECT c.customer_segment, ROUND(AVG(o.total_amount), 2) AS avg_order_value FROM analytics.orders o JOIN analytics.customers c ON o.customer_id = c.customer_id WHERE o.order_status NOT IN ('cancelled', 'refunded') GROUP BY c.customer_segment ORDER BY avg_order_value DESC"
+  },
+  {
+    "id": 35,
+    "category": "multi_table",
+    "difficulty": "hard",
+    "question": "Which category has the highest sales revenue in the United States?",
+    "ground_truth_sql": "SELECT c.category_name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS us_revenue FROM analytics.order_items oi JOIN analytics.orders o ON oi.order_id = o.order_id JOIN analytics.customers cu ON o.customer_id = cu.customer_id JOIN analytics.products p ON oi.product_id = p.product_id JOIN analytics.categories c ON p.category_id = c.category_id WHERE o.order_status NOT IN ('cancelled', 'refunded') AND cu.country = 'United States' GROUP BY c.category_name ORDER BY us_revenue DESC LIMIT 1"
+  },
+  {
+    "id": 36,
+    "category": "comparisons",
+    "difficulty": "medium",
+    "question": "Compare total revenue in 2024 vs 2025.",
+    "ground_truth_sql": "SELECT EXTRACT(YEAR FROM order_date)::INT AS year, ROUND(SUM(total_amount), 2) AS revenue FROM analytics.orders WHERE EXTRACT(YEAR FROM order_date) IN (2024, 2025) AND order_status NOT IN ('cancelled', 'refunded') GROUP BY year ORDER BY year"
+  },
+  {
+    "id": 37,
+    "category": "comparisons",
+    "difficulty": "medium",
+    "question": "Compare average discount rate across product categories.",
+    "ground_truth_sql": "SELECT c.category_name, ROUND(AVG(oi.discount) * 100, 2) AS avg_discount_pct FROM analytics.order_items oi JOIN analytics.products p ON oi.product_id = p.product_id JOIN analytics.categories c ON p.category_id = c.category_id GROUP BY c.category_name ORDER BY avg_discount_pct DESC"
+  },
+  {
+    "id": 38,
+    "category": "comparisons",
+    "difficulty": "medium",
+    "question": "Compare order counts between Enterprise and Consumer customers.",
+    "ground_truth_sql": "SELECT c.customer_segment, COUNT(o.order_id) AS order_count FROM analytics.orders o JOIN analytics.customers c ON o.customer_id = c.customer_id WHERE c.customer_segment IN ('Enterprise', 'Consumer') GROUP BY c.customer_segment ORDER BY order_count DESC"
+  },
+  {
+    "id": 39,
+    "category": "growth",
+    "difficulty": "hard",
+    "question": "Show monthly revenue growth over the last 12 months of available data.",
+    "ground_truth_sql": "WITH monthly AS (SELECT TO_CHAR(order_date, 'YYYY-MM') AS month, SUM(total_amount) AS revenue FROM analytics.orders WHERE order_status NOT IN ('cancelled', 'refunded') GROUP BY TO_CHAR(order_date, 'YYYY-MM') ORDER BY month DESC LIMIT 12) SELECT month, ROUND(revenue, 2) AS revenue, ROUND((revenue - LAG(revenue) OVER (ORDER BY month)) / NULLIF(LAG(revenue) OVER (ORDER BY month), 0) * 100, 2) AS mom_growth_pct FROM monthly ORDER BY month"
+  },
+  {
+    "id": 40,
+    "category": "growth",
+    "difficulty": "hard",
+    "question": "Calculate year-over-year revenue growth percentage from 2024 to 2025.",
+    "ground_truth_sql": "WITH yr AS (SELECT EXTRACT(YEAR FROM order_date)::INT AS y, SUM(total_amount) AS rev FROM analytics.orders WHERE EXTRACT(YEAR FROM order_date) IN (2024, 2025) AND order_status NOT IN ('cancelled', 'refunded') GROUP BY y) SELECT ROUND(((SELECT rev FROM yr WHERE y = 2025) - (SELECT rev FROM yr WHERE y = 2024)) / (SELECT rev FROM yr WHERE y = 2024) * 100, 2) AS yoy_growth_pct"
+  },
+  {
+    "id": 41,
+    "category": "complex_analytical",
+    "difficulty": "hard",
+    "question": "Identify unusual changes in monthly sales across 2025.",
+    "ground_truth_sql": "SELECT TO_CHAR(order_date, 'YYYY-MM') AS month, ROUND(SUM(total_amount), 2) AS monthly_revenue FROM analytics.orders WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' AND order_status NOT IN ('cancelled', 'refunded') GROUP BY TO_CHAR(order_date, 'YYYY-MM') ORDER BY month"
+  },
+  {
+    "id": 42,
+    "category": "complex_analytical",
+    "difficulty": "hard",
+    "question": "What are the bottom 5 products by total revenue?",
+    "ground_truth_sql": "SELECT p.product_name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM analytics.order_items oi JOIN analytics.orders o ON oi.order_id = o.order_id JOIN analytics.products p ON oi.product_id = p.product_id WHERE o.order_status NOT IN ('cancelled', 'refunded') GROUP BY p.product_name ORDER BY revenue ASC LIMIT 5"
+  },
+  {
+    "id": 43,
+    "category": "complex_analytical",
+    "difficulty": "hard",
+    "question": "Which 5 products have the highest profit margin percentage?",
+    "ground_truth_sql": "SELECT product_name, ROUND((price - cost) / price * 100, 2) AS margin_pct FROM analytics.products ORDER BY margin_pct DESC LIMIT 5"
+  },
+  {
+    "id": 44,
+    "category": "complex_analytical",
+    "difficulty": "hard",
+    "question": "Show the top-selling product category in each country.",
+    "ground_truth_sql": "WITH ranked AS (SELECT cu.country, c.category_name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue, ROW_NUMBER() OVER (PARTITION BY cu.country ORDER BY SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) DESC) AS rn FROM analytics.order_items oi JOIN analytics.orders o ON oi.order_id = o.order_id JOIN analytics.customers cu ON o.customer_id = cu.customer_id JOIN analytics.products p ON oi.product_id = p.product_id JOIN analytics.categories c ON p.category_id = c.category_id WHERE o.order_status NOT IN ('cancelled', 'refunded') GROUP BY cu.country, c.category_name) SELECT country, category_name, revenue FROM ranked WHERE rn = 1 ORDER BY revenue DESC"
+  },
+  {
+    "id": 45,
+    "category": "complex_analytical",
+    "difficulty": "hard",
+    "question": "How much total discount amount was given across all valid orders?",
+    "ground_truth_sql": "SELECT ROUND(SUM(oi.quantity * oi.unit_price * oi.discount), 2) AS total_discount FROM analytics.order_items oi JOIN analytics.orders o ON oi.order_id = o.order_id WHERE o.order_status NOT IN ('cancelled', 'refunded')"
+  },
+  {
+    "id": 46,
+    "category": "filtering",
+    "difficulty": "easy",
+    "question": "How many orders were placed in 2024?",
+    "ground_truth_sql": "SELECT COUNT(*) AS orders_2024 FROM analytics.orders WHERE order_date >= '2024-01-01' AND order_date < '2025-01-01'"
+  },
+  {
+    "id": 47,
+    "category": "filtering",
+    "difficulty": "easy",
+    "question": "How many orders have status refunded?",
+    "ground_truth_sql": "SELECT COUNT(*) AS refunded_orders FROM analytics.orders WHERE order_status = 'refunded'"
+  },
+  {
+    "id": 48,
+    "category": "grouping",
+    "difficulty": "medium",
+    "question": "Show total units sold per product category.",
+    "ground_truth_sql": "SELECT c.category_name, SUM(oi.quantity) AS total_units FROM analytics.order_items oi JOIN analytics.orders o ON oi.order_id = o.order_id JOIN analytics.products p ON oi.product_id = p.product_id JOIN analytics.categories c ON p.category_id = c.category_id WHERE o.order_status NOT IN ('cancelled', 'refunded') GROUP BY c.category_name ORDER BY total_units DESC"
+  },
+  {
+    "id": 49,
+    "category": "joins",
+    "difficulty": "medium",
+    "question": "Which 5 cities have the highest number of valid orders?",
+    "ground_truth_sql": "SELECT c.city, COUNT(o.order_id) AS order_count FROM analytics.orders o JOIN analytics.customers c ON o.customer_id = c.customer_id WHERE o.order_status NOT IN ('cancelled', 'refunded') GROUP BY c.city ORDER BY order_count DESC LIMIT 5"
+  },
+  {
+    "id": 50,
+    "category": "date_analysis",
+    "difficulty": "medium",
+    "question": "Compare quarterly revenue across all of 2024 and 2025.",
+    "ground_truth_sql": "SELECT CONCAT(EXTRACT(YEAR FROM order_date)::INT, '-Q', EXTRACT(QUARTER FROM order_date)::INT) AS quarter, ROUND(SUM(total_amount), 2) AS revenue FROM analytics.orders WHERE EXTRACT(YEAR FROM order_date) IN (2024, 2025) AND order_status NOT IN ('cancelled', 'refunded') GROUP BY quarter ORDER BY quarter"
+  },
+  {
+    "id": 51,
+    "category": "complex_analytical",
+    "difficulty": "hard",
+    "question": "What percentage of total valid revenue comes from VIP customers?",
+    "ground_truth_sql": "SELECT ROUND(SUM(CASE WHEN c.customer_segment = 'VIP' THEN o.total_amount ELSE 0 END) / SUM(o.total_amount) * 100, 2) AS vip_revenue_pct FROM analytics.orders o JOIN analytics.customers c ON o.customer_id = c.customer_id WHERE o.order_status NOT IN ('cancelled', 'refunded')"
+  },
+  {
+    "id": 52,
+    "category": "complex_analytical",
+    "difficulty": "hard",
+    "question": "What is the average number of line items per order?",
+    "ground_truth_sql": "SELECT ROUND(AVG(item_count), 2) AS avg_items_per_order FROM (SELECT order_id, COUNT(*) AS item_count FROM analytics.order_items GROUP BY order_id) sub"
+  },
+  {
+    "id": 53,
+    "category": "joins",
+    "difficulty": "medium",
+    "question": "Show revenue for Electronics products in 2025.",
+    "ground_truth_sql": "SELECT ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS electronics_2025_revenue FROM analytics.order_items oi JOIN analytics.orders o ON oi.order_id = o.order_id JOIN analytics.products p ON oi.product_id = p.product_id JOIN analytics.categories c ON p.category_id = c.category_id WHERE c.category_name = 'Electronics' AND o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01' AND o.order_status NOT IN ('cancelled', 'refunded')"
+  },
+  {
+    "id": 54,
+    "category": "grouping",
+    "difficulty": "medium",
+    "question": "How many distinct customers placed at least one valid order in 2025?",
+    "ground_truth_sql": "SELECT COUNT(DISTINCT customer_id) AS active_customers_2025 FROM analytics.orders WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01' AND order_status NOT IN ('cancelled', 'refunded')"
+  },
+  {
+    "id": 55,
+    "category": "comparisons",
+    "difficulty": "hard",
+    "question": "Compare cancellation rate percentage across customer segments.",
+    "ground_truth_sql": "SELECT c.customer_segment, ROUND(SUM(CASE WHEN o.order_status = 'cancelled' THEN 1 ELSE 0 END)::NUMERIC / COUNT(*) * 100, 2) AS cancellation_rate_pct FROM analytics.orders o JOIN analytics.customers c ON o.customer_id = c.customer_id GROUP BY c.customer_segment ORDER BY cancellation_rate_pct DESC"
+  },
+  {
+    "id": 56,
+    "category": "simple_aggregation",
+    "difficulty": "easy",
+    "question": "What is the highest single order total_amount?",
+    "ground_truth_sql": "SELECT MAX(total_amount) AS max_order_amount FROM analytics.orders"
+  },
+  {
+    "id": 57,
+    "category": "joins",
+    "difficulty": "medium",
+    "question": "Which 3 products in Home & Kitchen generated the highest revenue?",
+    "ground_truth_sql": "SELECT p.product_name, ROUND(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 2) AS revenue FROM analytics.order_items oi JOIN analytics.orders o ON oi.order_id = o.order_id JOIN analytics.products p ON oi.product_id = p.product_id JOIN analytics.categories c ON p.category_id = c.category_id WHERE c.category_name = 'Home & Kitchen' AND o.order_status NOT IN ('cancelled', 'refunded') GROUP BY p.product_name ORDER BY revenue DESC LIMIT 3"
+  },
+  {
+    "id": 58,
+    "category": "date_analysis",
+    "difficulty": "medium",
+    "question": "Show monthly revenue for all of 2024.",
+    "ground_truth_sql": "SELECT TO_CHAR(order_date, 'YYYY-MM') AS month, ROUND(SUM(total_amount), 2) AS monthly_revenue FROM analytics.orders WHERE order_date >= '2024-01-01' AND order_date < '2025-01-01' AND order_status NOT IN ('cancelled', 'refunded') GROUP BY TO_CHAR(order_date, 'YYYY-MM') ORDER BY month"
+  },
+  {
+    "id": 59,
+    "category": "complex_analytical",
+    "difficulty": "hard",
+    "question": "Which customer segment has the highest revenue per customer?",
+    "ground_truth_sql": "SELECT c.customer_segment, ROUND(SUM(o.total_amount) / COUNT(DISTINCT c.customer_id), 2) AS revenue_per_customer FROM analytics.orders o JOIN analytics.customers c ON o.customer_id = c.customer_id WHERE o.order_status NOT IN ('cancelled', 'refunded') GROUP BY c.customer_segment ORDER BY revenue_per_customer DESC"
+  },
+  {
+    "id": 60,
+    "category": "complex_analytical",
+    "difficulty": "hard",
+    "question": "Compare total revenue in Germany vs United Kingdom.",
+    "ground_truth_sql": "SELECT c.country, ROUND(SUM(o.total_amount), 2) AS total_revenue FROM analytics.orders o JOIN analytics.customers c ON o.customer_id = c.customer_id WHERE c.country IN ('Germany', 'United Kingdom') AND o.order_status NOT IN ('cancelled', 'refunded') GROUP BY c.country ORDER BY total_revenue DESC"
+  }
+]
